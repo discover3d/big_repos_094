@@ -1,0 +1,242 @@
+[gd_scene load_steps=18 format=3 uid="uid://ddypjfskuxw11"]
+
+[ext_resource type="Script" path="res://scripts/game/solo/SoloGameScene.gd" id="1_ulth4"]
+[ext_resource type="Script" path="res://scripts/game/managers/AudioSyncManager.gd" id="2_o63a0"]
+[ext_resource type="Script" path="res://scripts/game/map/objects/GameObject.gd" id="3_pci65"]
+[ext_resource type="Script" path="res://scripts/game/solo/SoloObjectManager.gd" id="3_ylywr"]
+[ext_resource type="ArrayMesh" uid="uid://o8qaywrhkgih" path="res://assets/content/blocks/meshes/cube.obj" id="4_6o7l0"]
+[ext_resource type="Script" path="res://scripts/game/renderers/NoteRenderer.gd" id="4_tvxv6"]
+[ext_resource type="Script" path="res://scripts/game/solo/HUDManager.gd" id="6_g35bn"]
+[ext_resource type="PackedScene" uid="uid://cbxyhhh3udi40" path="res://prefabs/game/LocalPlayer.tscn" id="7_qpehi"]
+[ext_resource type="PackedScene" path="res://prefabs/game/hud/HUD.tscn" id="10_i0uko"]
+[ext_resource type="Theme" uid="uid://diarojdcbhxg8" path="res://uitheme.tres" id="11_e8h1i"]
+[ext_resource type="Script" path="res://scripts/game/solo/PauseHandler.gd" id="12_7ktyo"]
+[ext_resource type="Texture2D" uid="uid://cmx7ntw62nhki" path="res://assets/images/ui/play_circle.png" id="12_oxpux"]
+[ext_resource type="Texture2D" uid="uid://crn45ox0vkija" path="res://assets/images/ui/reset_to_default_white.png" id="13_jftr7"]
+[ext_resource type="Texture2D" uid="uid://bdhb58b2ygaxc" path="res://assets/images/ui/placeholder.jpg" id="14_owers"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_t5tpd"]
+transform_format = 1
+use_colors = true
+use_custom_data = true
+mesh = ExtResource("4_6o7l0")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_gac3e"]
+viewport_path = NodePath("BackgroundVideo/VideoContainer")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h1g1i"]
+bg_color = Color(0.188235, 0.188235, 0.188235, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Solo" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.5)
+top_level = true
+script = ExtResource("1_ulth4")
+hud_manager_path = NodePath("HUDManager")
+world_path = NodePath("Origin/World")
+sync_manager_path = NodePath("AudioSyncManager")
+object_manager_path = NodePath("ObjectManager")
+origin_path = NodePath("Origin")
+player_path = NodePath("Origin/Player")
+metadata/is_game = true
+
+[node name="AudioSyncManager" type="Node" parent="."]
+process_priority = 2
+script = ExtResource("2_o63a0")
+audio_player_path = NodePath("../Music")
+
+[node name="ObjectManager" type="Node" parent="."]
+process_mode = 3
+process_priority = 1
+script = ExtResource("3_ylywr")
+
+[node name="NoteRenderer" type="MultiMeshInstance3D" parent="ObjectManager"]
+multimesh = SubResource("MultiMesh_t5tpd")
+script = ExtResource("4_tvxv6")
+
+[node name="HUDManager" type="Node" parent="."]
+process_priority = 1
+script = ExtResource("6_g35bn")
+hud_path = NodePath("../Origin/HUD")
+
+[node name="Origin" type="Node3D" parent="."]
+process_mode = 1
+
+[node name="Player" parent="Origin" instance=ExtResource("7_qpehi")]
+
+[node name="World" type="Node3D" parent="Origin"]
+script = ExtResource("3_pci65")
+id = "World"
+permanent = true
+
+[node name="HUD" parent="Origin" instance=ExtResource("10_i0uko")]
+process_priority = -1
+
+[node name="BackgroundVideo" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+visible = false
+sorting_offset = -1024.0
+texture = SubResource("ViewportTexture_gac3e")
+
+[node name="VideoContainer" type="SubViewport" parent="BackgroundVideo"]
+disable_3d = true
+transparent_bg = true
+size = Vector2i(1920, 1080)
+
+[node name="VideoPlayer" type="VideoStreamPlayer" parent="BackgroundVideo/VideoContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+volume_db = -80.0
+expand = true
+buffering_msec = 1000
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+bus = &"Game Music"
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+layers = 2
+omni_range = 4096.0
+omni_attenuation = 1.42369e-05
+
+[node name="PauseMenu" type="ColorRect" parent="."]
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("11_e8h1i")
+color = Color(0, 0, 0, 0.501961)
+script = ExtResource("12_7ktyo")
+
+[node name="Panel" type="Panel" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -144.0
+offset_right = 160.0
+offset_bottom = 144.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_h1g1i")
+
+[node name="Title" type="Label" parent="PauseMenu/Panel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -128.0
+offset_top = -64.0
+offset_right = 128.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 32
+text = "PAUSED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="PauseMenu/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="Resume" type="Button" parent="PauseMenu/Panel/Buttons"]
+self_modulate = Color(0.313726, 0.313726, 0.313726, 1)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TextureRect" type="TextureRect" parent="PauseMenu/Panel/Buttons/Resume"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = 64.0
+grow_vertical = 2
+texture = ExtResource("12_oxpux")
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="PauseMenu/Panel/Buttons/Resume"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 24
+text = "RESUME"
+vertical_alignment = 1
+
+[node name="Restart" type="Button" parent="PauseMenu/Panel/Buttons"]
+self_modulate = Color(0.313726, 0.313726, 0.313726, 1)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TextureRect" type="TextureRect" parent="PauseMenu/Panel/Buttons/Restart"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = 64.0
+grow_vertical = 2
+texture = ExtResource("13_jftr7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="PauseMenu/Panel/Buttons/Restart"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 24
+text = "RESTART"
+vertical_alignment = 1
+
+[node name="Return" type="Button" parent="PauseMenu/Panel/Buttons"]
+self_modulate = Color(0.313726, 0.313726, 0.313726, 1)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TextureRect" type="TextureRect" parent="PauseMenu/Panel/Buttons/Return"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = 64.0
+grow_vertical = 2
+texture = ExtResource("14_owers")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="PauseMenu/Panel/Buttons/Return"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 24
+text = "RETURN TO MENU"
+vertical_alignment = 1

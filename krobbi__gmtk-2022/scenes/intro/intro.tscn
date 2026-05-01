@@ -1,0 +1,56 @@
+[gd_scene load_steps=5 format=2]
+
+[ext_resource path="res://resources/fonts/font_48.tres" type="DynamicFont" id=1]
+[ext_resource path="res://resources/fonts/font_256.tres" type="DynamicFont" id=2]
+[ext_resource path="res://scenes/intro/intro.gd" type="Script" id=3]
+[ext_resource path="res://resources/themes/option_buttons.tres" type="Theme" id=4]
+
+[node name="Intro" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource( 3 )
+__meta__ = {
+"_edit_lock_": true
+}
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color( 0.0431373, 0.00392157, 0.0313726, 1 )
+__meta__ = {
+"_edit_lock_": true
+}
+
+[node name="Label" type="Label" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 256.0
+margin_top = 128.0
+margin_right = -256.0
+margin_bottom = -128.0
+custom_fonts/font = ExtResource( 1 )
+text = "Fey are mysterious beings with equally mysterious powers. You are one of these creatures. Blessed with the ability to manipulate odds, you were captured and bound to a casino with the instruction to make them money for your freedom.
+
+Although things may not be so easy, another one of your abilities lets you learn about the past and thoughts of humans you spend time near. Many patrons of this casino have situations that force them to be there, what will you do?
+"
+align = 1
+autowrap = true
+
+[node name="Button" type="Button" parent="."]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+margin_left = -254.0
+margin_top = -458.0
+margin_right = 254.0
+margin_bottom = -128.0
+theme = ExtResource( 4 )
+custom_fonts/font = ExtResource( 2 )
+text = "Start"
+flat = true
+__meta__ = {
+"_edit_lock_": true
+}
+
+[connection signal="pressed" from="Button" to="." method="_on_Button_pressed"]
